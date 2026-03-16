@@ -71,13 +71,18 @@ html, body, #root {
 }
 .new-chat-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
 
+.sidebar-header {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
 .chat-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 8px;
   overflow-y: auto;
   flex: 1;
+  padding-right: 4px;
 }
 
 .chat-history-item {
@@ -120,24 +125,100 @@ html, body, #root {
   color: #f76a6a;
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.knowledge-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.upload-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: #fff;
+}
+
+.upload-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-status {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.upload-status.success {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+}
+
+.upload-status.error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(124, 106, 247, 0.3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.actions-section {
+  display: flex;
+  flex-direction: column;
+}
+
 .clear-history-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 10px;
   border-radius: 10px;
   border: 1px dashed #f76a6a;
   background: transparent;
   color: #f76a6a;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
   transition: all 0.2s;
-  margin-top: 8px;
-  flex-shrink: 0;
 }
 .clear-history-btn:hover { background: rgba(247, 106, 106, 0.1); }
+
 
 /* ── Main Panel ── */
 .main {

@@ -36,7 +36,10 @@ export default function App() {
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<{message: string, isError: boolean} | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Load chats from localStorage on mount
   useEffect(() => {
@@ -188,15 +191,48 @@ export default function App() {
     }
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setUploadStatus(null);
+    
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await fetch("http://localhost:5000/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error("Upload failed");
+
+      await res.json();
+      setUploadStatus({ message: "Indexed: " + file.name, isError: false });
+      
+      // Clear status after 5 seconds
+      setTimeout(() => setUploadStatus(null), 5000);
+    } catch (error) {
+      console.error(error);
+      setUploadStatus({ message: "Failed to upload", isError: true });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   return (
     <div className="app">
       {/* Sidebar */}
       <aside className="sidebar">
-        <div className="sidebar-title">Conversations</div>
-
-        <button className="new-chat-btn" onClick={createNewChat}>
-          + New Chat
-        </button>
+        <div className="sidebar-header">
+          <div className="sidebar-title">Conversations</div>
+          <button className="new-chat-btn" onClick={createNewChat}>
+            + New Chat
+          </button>
+        </div>
 
         <div className="chat-list">
           {chats.map(chat => (
@@ -219,14 +255,48 @@ export default function App() {
           ))}
         </div>
 
-        {chats.length > 0 && (
-          <button className="clear-history-btn" onClick={clearHistory}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
-            </svg>
-            Clear History
-          </button>
-        )}
+        <div className="sidebar-footer">
+          <div className="knowledge-section">
+            <div className="sidebar-title">Knowledge Base</div>
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              style={{ display: "none" }} 
+              onChange={handleFileUpload}
+              accept=".txt,.pdf"
+            />
+            <button 
+              className="upload-btn" 
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+            >
+              {uploading ? (
+                <div className="spinner"></div>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v4M17 8l-5-5-5 5M12 3v12"/>
+                </svg>
+              )}
+              {uploading ? "Indexing..." : "Upload Context"}
+            </button>
+            {uploadStatus && (
+              <div className={`upload-status ${uploadStatus.isError ? "error" : "success"}`}>
+                {uploadStatus.message}
+              </div>
+            )}
+          </div>
+
+          <div className="actions-section">
+            {chats.length > 0 && (
+              <button className="clear-history-btn" onClick={clearHistory}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                </svg>
+                Clear History
+              </button>
+            )}
+          </div>
+        </div>
       </aside>
 
       {/* Main */}

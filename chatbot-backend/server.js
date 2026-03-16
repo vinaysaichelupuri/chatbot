@@ -1,14 +1,46 @@
 import express from "express";
 import cors from "cors";
-import { getContext } from "./rag.js";
+import multer from "multer";
+import path from "path";
+import { getContext, clearVectorStore } from "./rag.js";
 
 const app = express();
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/");
+  },
+  filename: (req, file, cb) => {
+    cb(null, `${Date.now()}-${file.originalname}`);
+  }
+});
+
+const upload = multer({ storage });
 
 app.use(cors());
 app.use(express.json());
 
 app.get("/", (req, res) => {
   res.send("Server is running 🚀");
+});
+
+app.post("/api/upload", upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+    
+    // Clear the vector store so it re-indexes with the new file
+    await clearVectorStore();
+    
+    res.json({ 
+      message: "File uploaded successfully",
+      filename: req.file.filename
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Error uploading file" });
+  }
 });
 
 app.post("/api/chat", async (req, res) => {
@@ -21,7 +53,7 @@ app.post("/api/chat", async (req, res) => {
     const augmentedMessages = [
       {
         role: "system",
-        content: `You are a helpful assistant. Use the following context about Vinay Sai Chelpuri to answer questions if relevant. If the information is not in the context, answer based on your general knowledge.\n\nContext:\n${context}`
+        content: `You are a helpful assistant. Use the following context to answer questions if relevant. If the information is not in the context, answer based on your general knowledge.\n\nContext:\n${context}`
       },
       ...messages
     ];
@@ -51,6 +83,7 @@ app.post("/api/chat", async (req, res) => {
     });
   }
 });
+
 
 const PORT = 5000;
 
